@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社有車管理 — 東京荏原青果株式会社</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ac:#185FA5;--acl:#E6F1FB;--acd:#0C447C;--r:10px;--rs:6px;
+  --bg1:#ffffff;--bg2:#f5f5f4;--bg3:#eeede9;
+  --tx1:#1a1a18;--tx2:#6b6b67;
+  --bd1:rgba(0,0,0,0.12);--bd2:rgba(0,0,0,0.22);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',sans-serif
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg1:#1c1c1a;--bg2:#262624;--bg3:#0f0f0e;
+  --tx1:#f0efeb;--tx2:#9b9b96;
+  --bd1:rgba(255,255,255,0.10);--bd2:rgba(255,255,255,0.18)
+}}
+body{font-family:var(--font);background:var(--bg3);color:var(--tx1);-webkit-text-size-adjust:100%}
+
+/* ── レイアウト ── */
+.app{display:flex;height:100dvh;min-height:600px}
+.sb{width:200px;flex-shrink:0;background:var(--bg1);border-right:0.5px solid var(--bd1);display:flex;flex-direction:column;transition:transform .25s}
+.logo{padding:16px;border-bottom:0.5px solid var(--bd1)}
+.logo-mark{display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:var(--ac);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;flex-shrink:0}
+.logo-text{font-size:12px;font-weight:500;line-height:1.3}
+.logo-sub{font-size:10px;color:var(--tx2);margin-top:1px}
+.nav{padding:10px 8px;flex:1;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:8px;padding:10px 10px;font-size:13px;color:var(--tx2);cursor:pointer;border-radius:var(--rs);margin-bottom:2px;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.ni:hover,.ni:active{background:var(--bg2);color:var(--tx1)}
+.ni.active{background:var(--acl);color:var(--ac);font-weight:500}
+.ni i{font-size:16px;flex-shrink:0}
+.ni.admin-only{display:none}
+.admin-mode .ni.admin-only{display:flex}
+.sb-foot{padding:10px;border-top:0.5px solid var(--bd1);display:flex;flex-direction:column;gap:6px}
+.admin-btn{width:100%;display:flex;align-items:center;gap:7px;padding:8px 10px;font-size:12px;cursor:pointer;border-radius:var(--rs);border:0.5px solid var(--bd2);background:transparent;color:var(--tx2);transition:all .15s;-webkit-tap-highlight-color:transparent}
+.admin-btn:hover,.admin-btn:active{background:var(--bg2)}
+.admin-btn.on{background:var(--acl);color:var(--ac);border-color:#B5D4F4;font-weight:500}
+.sync-bar{font-size:10px;color:var(--tx2);text-align:center;display:flex;align-items:center;justify-content:center;gap:4px}
+.sync-bar.ok{color:#3B6D11}.sync-bar.saving{color:#BA7517}.sync-bar.err{color:#A32D2D}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{background:var(--bg1);border-bottom:0.5px solid var(--bd1);padding:0 14px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px}
+.topbar h1{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:14px 14px;position:relative}
+.page{display:none}.page.active{display:block}
+
+/* ── カード・ボタン ── */
+.card{background:var(--bg1);border:0.5px solid var(--bd1);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:13px;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;border-radius:var(--rs);border:0.5px solid var(--bd2);background:transparent;font-size:13px;cursor:pointer;color:var(--tx1);transition:all .15s;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:hover,.btn:active{background:var(--bg2)}
+.btn.primary{background:var(--ac);color:#fff;border-color:var(--ac)}.btn.primary:hover,.btn.primary:active{background:var(--acd)}
+.btn.danger{background:#FCEBEB;color:#A32D2D;border-color:#F09595}
+.btn.sm{padding:5px 10px;font-size:12px}
+
+/* ── テーブル ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{padding:6px 8px;color:var(--tx2);border-bottom:0.5px solid var(--bd1);font-weight:400;font-size:11px;text-align:left}
+.tbl td{padding:8px 8px;border-bottom:0.5px solid var(--bd1);color:var(--tx1);vertical-align:middle;word-break:break-all}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg2)}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:500}
+.badge.bad{background:#FCEBEB;color:#A32D2D}.badge.ok{background:#EAF3DE;color:#3B6D11}.badge.gray{background:var(--bg2);color:var(--tx2)}
+
+/* ── フォーム ── */
+.fg{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fg label{font-size:12px;color:var(--tx2);font-weight:500}
+.fg input,.fg select{font-size:14px;padding:10px 11px;border-radius:var(--rs);border:0.5px solid var(--bd2);background:var(--bg1);color:var(--tx1);transition:border .15s;width:100%}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--ac)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.sect-lbl{font-size:11px;font-weight:500;color:var(--tx2);letter-spacing:.05em;text-transform:uppercase;margin:14px 0 8px;padding-top:4px;border-top:0.5px solid var(--bd1)}
+
+/* ── 写真・ODO ── */
+.photo-box{border:1px dashed var(--bd2);border-radius:var(--rs);padding:20px;text-align:center;cursor:pointer;background:var(--bg2);-webkit-tap-highlight-color:transparent}
+.photo-box i{font-size:26px;color:var(--tx2);display:block;margin-bottom:6px}
+.photo-box span{font-size:12px;color:var(--tx2)}
+.photo-taken{background:var(--acl);border:0.5px solid #B5D4F4;border-radius:var(--rs);padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ac);margin-top:6px}
+.odo-row{background:var(--bg2);border-radius:var(--rs);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+
+/* ── 検索バー ── */
+.srch{display:flex;align-items:center;gap:8px;background:var(--bg1);border:0.5px solid var(--bd2);border-radius:var(--rs);padding:9px 12px;margin-bottom:12px}
+.srch input{background:none;border:none;font-size:13px;color:var(--tx1);flex:1;outline:none}
+
+/* ── カレンダー ── */
+.cal-wrap{background:var(--bg1);border:0.5px solid var(--bd1);border-radius:var(--r);overflow:hidden}
+.cal-topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:0.5px solid var(--bd1);flex-wrap:wrap;gap:8px}
+.view-seg{display:flex;border:0.5px solid var(--bd2);border-radius:var(--rs);overflow:hidden}
+.vseg{padding:6px 12px;font-size:12px;cursor:pointer;color:var(--tx2);background:transparent;border:none;border-right:0.5px solid var(--bd2);transition:all .15s;-webkit-tap-highlight-color:transparent}
+.vseg:last-child{border-right:none}.vseg.active{background:var(--ac);color:#fff}
+.cal-body{display:flex;min-height:460px}
+.mini-side{width:150px;flex-shrink:0;border-right:0.5px solid var(--bd1);padding:10px 8px}
+.mini-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mini-title{font-size:11px;font-weight:500}
+.mc-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.mc-dh{font-size:9px;color:var(--tx2);text-align:center;padding:2px 0}
+.mc-d{font-size:10px;text-align:center;padding:4px 1px;border-radius:4px;cursor:pointer;color:var(--tx1);-webkit-tap-highlight-color:transparent}
+.mc-d:hover,.mc-d:active{background:var(--bg2)}
+.mc-d.t-mc{background:var(--ac);color:#fff}.mc-d.s-mc{background:var(--acl);color:var(--ac);font-weight:500}.mc-d.o-mc{color:var(--tx2)}
+.main-cal{flex:1;min-width:0;overflow:hidden}
+.col-hd{padding:7px 4px;text-align:center;border-left:0.5px solid var(--bd1);background:var(--bg2);font-size:10px;font-weight:500;line-height:1.4}
+.col-hd.today-h{color:var(--ac)}
+.mg-dh{text-align:center;font-size:11px;color:var(--tx2);padding:4px 0;border-bottom:0.5px solid var(--bd1);border-right:0.5px solid var(--bd1)}
+.mg-cell{min-height:64px;padding:3px;border-bottom:0.5px solid var(--bd1);border-right:0.5px solid var(--bd1);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mg-cell:nth-child(7n){border-right:none}
+.mg-cell:active{background:var(--acl)}
+.mg-cell.other{opacity:.4}
+.mg-cell.today-m .dn{color:var(--ac);font-weight:500}
+.dn{font-size:11px;margin-bottom:2px}
+.mg-ev{border-radius:2px;padding:1px 3px;font-size:10px;margin-top:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.admin-panel{display:none}.admin-mode .admin-panel{display:block}
+
+/* ── ドロップダウン検索 ── */
+.drv-wrap{position:relative}
+.drv-dd{position:absolute;top:100%;left:0;right:0;background:var(--bg1);border:0.5px solid var(--bd2);border-radius:var(--rs);z-index:400;max-height:200px;overflow-y:auto;display:none;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.drv-dd.open{display:block}
+.drv-opt{padding:10px 12px;font-size:13px;cursor:pointer;color:var(--tx1);border-bottom:0.5px solid var(--bd1);-webkit-tap-highlight-color:transparent}
+.drv-opt:last-child{border-bottom:none}
+.drv-opt:hover,.drv-opt:active{background:var(--acl);color:var(--ac)}
+
+/* ── モーダル ── */
+.conflict-msg{background:#FAEEDA;border:0.5px solid #EF9F27;border-radius:var(--rs);padding:9px 12px;font-size:12px;color:#633806;margin-bottom:10px;display:none;align-items:center;gap:7px}
+.conflict-msg.show{display:flex}
+.multiday-msg{background:var(--acl);border-radius:var(--rs);padding:8px 11px;font-size:12px;color:var(--ac);margin-bottom:10px;display:none;align-items:center;gap:6px}
+.multiday-msg.show{display:flex}
+.user-note{background:var(--bg2);border-radius:var(--rs);padding:9px 12px;font-size:12px;color:var(--tx2);margin-bottom:10px;display:none;align-items:center;gap:6px}
+.user-note.show{display:flex}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:flex-start;justify-content:center;padding:48px 12px 20px;z-index:600;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--bg1);border:0.5px solid var(--bd1);border-radius:var(--r);padding:18px 16px;width:100%;max-width:500px}
+.pw-overlay{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:center;justify-content:center;z-index:700;padding:16px}
+.pw-overlay.open{display:flex}
+.pw-box{background:var(--bg1);border-radius:var(--r);padding:24px 24px;width:100%;max-width:320px;text-align:center;border:0.5px solid var(--bd1)}
+.pw-input{width:100%;text-align:center;letter-spacing:8px;font-size:22px;font-weight:500;padding:10px;border-radius:var(--rs);border:0.5px solid var(--bd2);background:var(--bg2);color:var(--tx1);margin-bottom:10px}
+.pw-input:focus{outline:none;border-color:var(--ac)}
+
+/* ── プリフィルバナー ── */
+.prefill-banner{background:var(--acl);border:0.5px solid #B5D4F4;border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--ac);margin-bottom:14px;display:none;align-items:center;gap:8px}
+.prefill-banner.show{display:flex}
+
+/* ── スマホ対応 ── */
+@media(max-width:640px){
+  .sb{position:fixed;inset:0 auto 0 0;width:220px;z-index:500;transform:translateX(-100%)}
+  .sb.open{transform:translateX(0)}
+  .sb-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:499;display:none}
+  .sb-backdrop.open{display:block}
+  .topbar{padding:0 10px}
+  .menu-btn{display:flex!important}
+  .content{padding:10px}
+  .row2{grid-template-columns:1fr}
+  .row3{grid-template-columns:1fr 1fr}
+  .mini-side{width:130px}
+  .cal-topbar{padding:8px}
+  .tbl{font-size:11px}
+  .tbl th,.tbl td{padding:6px 5px}
+}
+.menu-btn{display:none;align-items:center;justify-content:center;width:36px;height:36px;cursor:pointer;border-radius:var(--rs);border:0.5px solid var(--bd2);background:transparent;color:var(--tx1);flex-shrink:0;-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+
+<!-- スマホ用サイドバー背景 -->
+<div class="sb-backdrop" id="sb-backdrop" onclick="closeSB()"></div>
+
+<div class="app">
+<div class="sb" id="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon"><i class="ti ti-car"></i></div>
+      <div><div class="logo-text">社有車管理</div><div class="logo-sub">東京荏原青果 株式会社</div></div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="ni active" onclick="go('calendar',this)"><i class="ti ti-calendar"></i>予約カレンダー</div>
+    <div class="ni" onclick="go('vehicles',this)"><i class="ti ti-car"></i>車両一覧</div>
+    <div class="ni" onclick="go('log',this)"><i class="ti ti-clipboard-list"></i>使用履歴</div>
+    <div class="ni" onclick="go('newlog',this)"><i class="ti ti-plus"></i>使用記録を登録</div>
+    <div class="ni admin-only" onclick="go('drivers',this)"><i class="ti ti-users"></i>ドライバー一覧</div>
+    <div class="ni admin-only" onclick="go('admin',this)"><i class="ti ti-settings"></i>管理者設定</div>
+  </div>
+  <div class="sb-foot">
+    <button class="admin-btn" id="admin-btn" onclick="handleAdminToggle()">
+      <i class="ti ti-lock" id="admin-icon"></i><span id="admin-label">管理者ログイン</span>
+    </button>
+    <div class="sync-bar" id="sync-bar"><i class="ti ti-cloud" style="font-size:11px"></i><span id="sync-msg">読み込み中...</span></div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:8px;min-width:0">
+      <button class="menu-btn" onclick="openSB()"><i class="ti ti-menu-2" style="font-size:18px"></i></button>
+      <h1 id="ptitle">予約カレンダー</h1>
+    </div>
+    <div class="topbar-right">
+      <span style="font-size:11px;color:var(--tx2)" id="role-badge"></span>
+      <button class="btn primary sm" onclick="openModal('new')"><i class="ti ti-plus"></i>予約追加</button>
+      <button class="btn sm" onclick="go('newlog',document.querySelector('.ni:nth-child(4)'))"><i class="ti ti-pencil"></i>使用記録</button>
+    </div>
+  </div>
+
+  <div class="content" id="main-content">
+
+  <!-- 予約カレンダー -->
+  <div class="page active" id="page-calendar">
+    <div class="cal-wrap">
+      <div class="cal-topbar">
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="btn sm" onclick="calNav(-1)"><i class="ti ti-chevron-left"></i></button>
+          <button class="btn sm" onclick="calNav(1)"><i class="ti ti-chevron-right"></i></button>
+          <button class="btn sm" onclick="goToday()">今日</button>
+          <span style="font-size:12px;font-weight:500" id="cal-label"></span>
+        </div>
+        <div class="view-seg">
+          <button class="vseg active" id="vb-day" onclick="setView('day',this)">日</button>
+          <button class="vseg" id="vb-week" onclick="setView('week',this)">週</button>
+          <button class="vseg" id="vb-month" onclick="setView('month',this)">月</button>
+        </div>
+      </div>
+      <div class="cal-body">
+        <div class="mini-side">
+          <div class="mini-hd">
+            <button class="btn sm" style="padding:2px 5px" onclick="miniNav(-1)"><i class="ti ti-chevron-left"></i></button>
+            <span class="mini-title" id="mini-lbl"></span>
+            <button class="btn sm" style="padding:2px 5px" onclick="miniNav(1)"><i class="ti ti-chevron-right"></i></button>
+          </div>
+          <div class="mc-grid" id="mini-grid"></div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--tx2)"><span style="width:9px;height:9px;background:#9FE1CB;border-radius:2px;flex-shrink:0;display:inline-block"></span>ノア</div>
+            <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--tx2)"><span style="width:9px;height:9px;background:#FAC775;border-radius:2px;flex-shrink:0;display:inline-block"></span>カローラ</div>
+          </div>
+        </div>
+        <div class="main-cal" id="main-cal"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 車両一覧 -->
+  <div class="page" id="page-vehicles">
+    <div class="card" style="overflow-x:auto;padding:0">
+      <table class="tbl" style="min-width:500px">
+        <thead><tr><th>車両番号</th><th>車種</th><th>初度登録</th><th>車台番号</th><th>定員</th><th>車検期限</th><th>状態</th></tr></thead>
+        <tbody id="v-body"></tbody>
+      </table>
+    </div>
+    <div class="admin-panel">
+      <div class="card">
+        <div class="card-hd"><span class="card-title"><i class="ti ti-edit" style="font-size:13px"></i> 車両情報を編集</span></div>
+        <div class="row2"><div class="fg"><label>編集する車両</label><select id="ev-sel" onchange="loadEV(this.value)"><option value="">— 選択 —</option></select></div><div class="fg"><label>車両番号</label><input id="ev-num"></div></div>
+        <div class="row3"><div class="fg"><label>車種名</label><input id="ev-model"></div><div class="fg"><label>初度登録</label><input id="ev-reg"></div><div class="fg"><label>定員</label><input type="number" id="ev-cap"></div></div>
+        <div class="row2"><div class="fg"><label>車台番号</label><input id="ev-chassis"></div><div class="fg"><label>車検期限</label><input id="ev-insp"></div></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn danger sm" onclick="delVehicle()"><i class="ti ti-trash"></i>削除</button><button class="btn primary sm" onclick="saveVehicle()"><i class="ti ti-check"></i>保存</button></div>
+        <div id="ev-msg" style="display:none;margin-top:8px;font-size:12px;color:#3B6D11;background:#EAF3DE;border-radius:var(--rs);padding:6px 10px"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span class="card-title"><i class="ti ti-plus" style="font-size:13px"></i> 新規車両を追加</span></div>
+        <div class="row2"><div class="fg"><label>車両番号</label><input id="nv-num" placeholder="例：品川 334 い 9010"></div><div class="fg"><label>車種名</label><input id="nv-model" placeholder="例：アルファード ZH30W"></div></div>
+        <div class="row3"><div class="fg"><label>初度登録年月</label><input id="nv-reg" placeholder="令和8年4月"></div><div class="fg"><label>車台番号</label><input id="nv-chassis"></div><div class="fg"><label>定員</label><input type="number" id="nv-cap" placeholder="7"></div></div>
+        <div class="row2"><div class="fg"><label>車検期限</label><input id="nv-insp" placeholder="令和10年4月"></div><div class="fg" style="align-items:flex-end;justify-content:flex-end"><button class="btn primary sm" onclick="addVehicle()"><i class="ti ti-plus"></i>追加</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 使用履歴 -->
+  <div class="page" id="page-log">
+    <div class="srch"><i class="ti ti-search" style="font-size:15px;color:var(--tx2)"></i><input type="text" placeholder="ドライバー名・車両番号・行き先で検索..." oninput="filterLog(this.value)"></div>
+    <div class="card" style="padding:0;overflow-x:auto">
+      <table class="tbl" style="min-width:520px">
+        <thead><tr><th>日付</th><th>車両</th><th>ドライバー</th><th>行き先</th><th>出発</th><th>帰着</th><th>距離</th><th>メーター</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 使用記録登録 -->
+  <div class="page" id="page-newlog">
+    <div class="prefill-banner" id="prefill-banner">
+      <i class="ti ti-calendar-check" style="font-size:16px"></i>
+      <span id="prefill-text">予約情報を自動入力しました。確認して登録してください。</span>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">使用記録を登録</span></div>
+      <div class="row2"><div class="fg"><label>使用日</label><input type="date" id="nl-date"></div><div class="fg"><label>車両選択</label><select id="nl-veh"></select></div></div>
+      <div class="fg"><label>ドライバー（社員番号で検索）</label>
+        <div class="drv-wrap">
+          <input id="nl-drv-input" placeholder="社員番号または氏名を入力..." oninput="drvSearch('nl')" autocomplete="off">
+          <input type="hidden" id="nl-drv-val">
+          <div class="drv-dd" id="nl-drv-dd"></div>
+        </div>
+      </div>
+      <div class="fg"><label>行き先・目的</label><input id="nl-dest" placeholder="例：大田市場 仕入れ"></div>
+      <div class="sect-lbl">出発時の記録</div>
+      <div class="row2"><div class="fg"><label>出発時刻</label><input type="time" id="nl-dep" value="08:00"></div><div class="fg"><label>出発時 ODO メーター (km)</label><input type="number" id="odo-s" placeholder="例：12450" oninput="calcOdo()"></div></div>
+      <div class="fg"><label>出発時メーター写真</label>
+        <div class="photo-box" onclick="fakePhoto('dep')" id="dep-box"><i class="ti ti-camera"></i><span>タップして撮影 / 選択</span></div>
+        <div id="dep-taken" style="display:none" class="photo-taken"><i class="ti ti-check"></i><span>メーター写真が登録されました</span></div>
+      </div>
+      <div class="sect-lbl">帰着時の記録</div>
+      <div class="row2"><div class="fg"><label>帰着時刻</label><input type="time" id="nl-arr" value="17:00"></div><div class="fg"><label>帰着時 ODO メーター (km)</label><input type="number" id="odo-e" placeholder="例：12513" oninput="calcOdo()"></div></div>
+      <div id="odo-res" style="display:none" class="odo-row"><span style="font-size:12px;color:var(--tx2)">今回の走行距離</span><strong style="font-size:16px;font-weight:500" id="odo-km">— km</strong></div>
+      <div class="fg"><label>帰着時メーター写真</label>
+        <div class="photo-box" onclick="fakePhoto('arr')" id="arr-box"><i class="ti ti-camera"></i><span>タップして撮影 / 選択</span></div>
+        <div id="arr-taken" style="display:none" class="photo-taken"><i class="ti ti-check"></i><span>メーター写真が登録されました</span></div>
+      </div>
+      <div class="fg"><label>備考</label><input id="nl-note" placeholder="任意"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px"><button class="btn sm" onclick="resetNL()">キャンセル</button><button class="btn primary sm" onclick="submitLog()"><i class="ti ti-check"></i>登録する</button></div>
+    </div>
+  </div>
+
+  <!-- ドライバー一覧 -->
+  <div class="page" id="page-drivers">
+    <div class="srch"><i class="ti ti-search" style="font-size:15px;color:var(--tx2)"></i><input type="text" placeholder="氏名・社員コード・部署で検索..." oninput="filterDrv(this.value)"></div>
+    <div class="card" style="padding:0;overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th>社員コード</th><th>氏名</th><th>所属</th><th>使用回数</th></tr></thead>
+        <tbody id="drv-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 管理者設定 -->
+  <div class="page" id="page-admin">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">管理者情報</span></div>
+      <div style="display:flex;align-items:center;gap:12px;padding:4px 0">
+        <div style="width:42px;height:42px;border-radius:50%;background:var(--acl);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:var(--ac);flex-shrink:0">堤</div>
+        <div><div style="font-size:14px;font-weight:500">堤谷 駿</div><div style="font-size:12px;color:var(--tx2)">管理部 総務課 係長（1774）</div></div>
+        <span class="badge ok" style="margin-left:auto">管理者</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">データ管理</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--bd1);font-size:13px;color:var(--tx2)"><span>使用履歴 CSV出力</span><button class="btn sm" onclick="exportCSV()"><i class="ti ti-download"></i>CSV出力</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:13px;color:var(--tx2)"><span>手動保存</span><button class="btn sm" onclick="forceSave()"><i class="ti ti-cloud-upload"></i>今すぐ保存</button></div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- 予約モーダル -->
+<div class="modal-overlay" id="res-overlay">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <span style="font-size:14px;font-weight:500" id="modal-ttl">予約を追加</span>
+      <button class="btn sm" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div style="font-size:11px;color:var(--tx2);margin-bottom:10px" id="modal-sub"></div>
+    <div class="user-note" id="user-note"><i class="ti ti-info-circle" style="font-size:14px;color:var(--ac)"></i><span>予約登録は全員可能です。<strong>削除・編集は管理者のみ</strong>です。</span></div>
+    <div class="row2"><div class="fg"><label>車両選択</label><select id="r-veh" onchange="checkConflict()"></select></div>
+      <div class="fg"><label>ドライバー（社員番号で検索）</label>
+        <div class="drv-wrap"><input id="r-drv-input" placeholder="社員番号または氏名..." oninput="drvSearch('r')" autocomplete="off"><input type="hidden" id="r-drv-val"><div class="drv-dd" id="r-drv-dd"></div></div>
+      </div>
+    </div>
+    <div class="row2"><div class="fg"><label>開始日</label><input type="date" id="r-sd" oninput="checkConflict();checkMulti()"></div><div class="fg"><label>開始時刻</label><input type="time" id="r-st" oninput="checkConflict()"></div></div>
+    <div class="row2"><div class="fg"><label>終了日</label><input type="date" id="r-ed" oninput="checkConflict();checkMulti()"></div><div class="fg"><label>終了時刻</label><input type="time" id="r-et" oninput="checkConflict()"></div></div>
+    <div class="conflict-msg" id="conflict-msg"><i class="ti ti-alert-triangle"></i><span id="conflict-txt"></span></div>
+    <div class="multiday-msg" id="multiday-msg"><i class="ti ti-info-circle"></i> 日をまたぐ予約です。</div>
+    <div class="fg"><label>行き先・目的</label><input id="r-dest" placeholder="例：大田市場 仕入れ"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+      <button class="btn danger sm" id="btn-del-res" style="display:none" onclick="deleteRes()"><i class="ti ti-trash"></i>削除</button>
+      <div style="display:flex;gap:8px;margin-left:auto"><button class="btn sm" onclick="closeModal()">キャンセル</button><button class="btn primary sm" id="btn-save-res" onclick="saveRes()"><i class="ti ti-check"></i>登録する</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 管理者ログイン -->
+<div class="pw-overlay" id="pw-overlay">
+  <div class="pw-box">
+    <div style="margin-bottom:12px"><i class="ti ti-lock" style="font-size:30px;color:var(--tx2)"></i></div>
+    <div style="font-size:14px;font-weight:500;margin-bottom:4px">管理者ログイン</div>
+    <div style="font-size:12px;color:var(--tx2);margin-bottom:14px">堤谷 駿 専用</div>
+    <input class="pw-input" type="password" id="pw-in" maxlength="4" placeholder="••••" oninput="onPwIn(this.value)" onkeydown="if(event.key==='Enter')tryLogin()">
+    <div style="font-size:12px;color:#A32D2D;margin-bottom:10px;display:none" id="pw-err">パスワードが違います</div>
+    <div style="display:flex;gap:8px;justify-content:center">
+      <button class="btn sm" onclick="closePw()">キャンセル</button>
+      <button class="btn primary sm" onclick="tryLogin()"><i class="ti ti-check"></i>ログイン</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  設定
+// ══════════════════════════════════════════
+const ADMIN_PW = '5511';
+const SK = {v:'ebara-veh-v1', r:'ebara-res-v1', l:'ebara-log-v1'};
+const VC = {noah:{bg:'#9FE1CB',tc:'#085041'}, corolla:{bg:'#FAC775',tc:'#633806'}};
+const ROW_H = 44;
+
+// ══════════════════════════════════════════
+//  初期データ（初回起動時のみ使用）
+// ══════════════════════════════════════════
+const INIT_VEHICLES = [
+  {id:'v1',num:'品川 530 な 8030',model:'ノア ZWR80G',reg:'令和2年12月',chassis:'ZWR80-0472198',cap:7,insp:'令和5年12月',type:'noah'},
+  {id:'v2',num:'品川 331 ま 8060',model:'ノア ZWR90W',reg:'令和7年2月',chassis:'ZWR90-0234085',cap:7,insp:'令和7年2月',type:'noah'},
+  {id:'v3',num:'品川 332 に 8070',model:'ノア ZWR90W',reg:'令和8年3月',chassis:'ZWR90-0325005',cap:7,insp:'令和8年3月',type:'noah'},
+  {id:'v4',num:'品川 336 は 8020',model:'カローラ ZWE211W',reg:'令和4年7月',chassis:'ZWE211-6103537',cap:5,insp:'令和7年7月',type:'corolla'},
+  {id:'v5',num:'品川 331 み 8050',model:'カローラ ZWE211W',reg:'令和2年9月',chassis:'ZWE211-6047521',cap:5,insp:'令和5年8月',type:'corolla'},
+];
+
+// ══════════════════════════════════════════
+//  社員マスタ（169名）
+// ══════════════════════════════════════════
+const DRIVERS = [
+  {c:206,n:'武久 賢悟',d:'商品管理部'},
+  {c:231,n:'草間 智幸',d:'商品管理部'},
+  {c:609,n:'溝杭 沙世',d:'商品管理部'},
+  {c:1059,n:'野田 仁',d:'役員'},
+  {c:1145,n:'大角 和広',d:'役員'},
+  {c:1199,n:'甘利 順一',d:'業務部'},
+  {c:1278,n:'齋藤 泰志',d:'野菜部'},
+  {c:1303,n:'井村 一夫',d:'役員'},
+  {c:1336,n:'神谷 浩一',d:'野菜部'},
+  {c:1341,n:'増田 伸保',d:'商品管理部'},
+  {c:1354,n:'向井 浩介',d:'商品管理部'},
+  {c:1396,n:'岡田 和男',d:'商品管理部'},
+  {c:1420,n:'氣田 卓司',d:'商品管理部'},
+  {c:1452,n:'矢崎 秀人',d:'商品管理部'},
+  {c:1459,n:'樋口 伸雄',d:'役員 役　員'},
+  {c:1498,n:'下野 浩一',d:'業務部 業務課'},
+  {c:1508,n:'江崎 尚徳',d:'野菜部'},
+  {c:1520,n:'志村 浩',d:'野菜部'},
+  {c:1521,n:'富田 隆',d:'役員'},
+  {c:1525,n:'中島 淳',d:'野菜部'},
+  {c:1532,n:'長島 幹雄',d:'野菜部'},
+  {c:1537,n:'上原 政直',d:'果実部'},
+  {c:1542,n:'落合 明',d:'果実部'},
+  {c:1543,n:'河野 智次',d:'業務部'},
+  {c:1545,n:'今田 直人',d:'果実部'},
+  {c:1553,n:'常盤 健太朗',d:'商品管理部 商　品'},
+  {c:1584,n:'斉藤 拓美',d:'開発部 第1課'},
+  {c:1593,n:'北川 信尋',d:'野菜部'},
+  {c:1599,n:'稲光 文隆',d:'業務部'},
+  {c:1604,n:'岩崎 秀司',d:'果実部'},
+  {c:1607,n:'西村 謙治',d:'開発部'},
+  {c:1608,n:'鈴木 大介',d:'管理部'},
+  {c:1622,n:'金子 隆',d:'野菜部 第2課'},
+  {c:1623,n:'木岡 格',d:'管理部'},
+  {c:1633,n:'丹代 慎',d:'開発部'},
+  {c:1643,n:'加藤 正希',d:'野菜部 第1課'},
+  {c:1650,n:'山田 智',d:'野菜部'},
+  {c:1655,n:'室 貴史',d:'果実部'},
+  {c:1659,n:'緒方 康公',d:'業務部'},
+  {c:1664,n:'松村 修吾',d:'役員'},
+  {c:1677,n:'日 祐司',d:'野菜部'},
+  {c:1678,n:'山本 忠嗣',d:'管理部'},
+  {c:1679,n:'小松 牧朗',d:'野菜部'},
+  {c:1680,n:'一柳 真一',d:'管理部'},
+  {c:1694,n:'佐藤 仁哉',d:'管理部 総務課'},
+  {c:1701,n:'杉山 洋行',d:'野菜部'},
+  {c:1703,n:'今野 雄太',d:'野菜部 第3課'},
+  {c:1708,n:'俣野 景太朗',d:'野菜部'},
+  {c:1712,n:'樋口 晶二',d:'業務部'},
+  {c:1724,n:'宮下 正',d:'役員'},
+  {c:1725,n:'井刈 泰志',d:'開発部'},
+  {c:1727,n:'江野脇 勝幸',d:'果実部 第1課'},
+  {c:1733,n:'清水 学',d:'野菜部'},
+  {c:1747,n:'伊藤 慎司',d:'果実部'},
+  {c:1749,n:'大野 隆平',d:'管理部'},
+  {c:1750,n:'河口 竜太',d:'野菜部'},
+  {c:1755,n:'吉野 秀征',d:'野菜部'},
+  {c:1769,n:'小林 孝信',d:'野菜部'},
+  {c:1773,n:'岩田 康孝',d:'システム課 ｼｽﾃﾑ課'},
+  {c:1774,n:'堤谷 駿',d:'管理部'},
+  {c:1779,n:'沖田 司',d:'果実部'},
+  {c:1782,n:'秋濱 浩平',d:'業務部'},
+  {c:1792,n:'鈴木 虹児',d:'果実部'},
+  {c:1799,n:'葛西 晃紀',d:'果実部'},
+  {c:1800,n:'川上 俊樹',d:'野菜部'},
+  {c:1801,n:'福岡 玄紀',d:'野菜部'},
+  {c:1802,n:'鈴木 秀徳',d:'果実部'},
+  {c:1803,n:'中村 元紀',d:'野菜部'},
+  {c:1804,n:'有福 風太',d:'野菜部'},
+  {c:1807,n:'長津 裕太郎',d:'野菜部'},
+  {c:1808,n:'大久保 太貴',d:'開発部'},
+  {c:1809,n:'大 雄也',d:'野菜部'},
+  {c:1812,n:'清金 一成',d:'商品管理部'},
+  {c:1813,n:'桜井 稔之',d:'商品管理部'},
+  {c:1815,n:'藤川 龍次',d:'業務部'},
+  {c:1819,n:'河西 学',d:'野菜部'},
+  {c:1820,n:'吉澤 忠広',d:'野菜部'},
+  {c:1824,n:'兒玉 和輝',d:'野菜部'},
+  {c:1827,n:'小山 北斗',d:'野菜部'},
+  {c:1828,n:'田口 亮',d:'商品管理部'},
+  {c:1837,n:'西山 景士',d:'果実部'},
+  {c:1838,n:'八太 陽平',d:'野菜部'},
+  {c:1839,n:'林田 優',d:'野菜部'},
+  {c:1840,n:'明石 啓輔',d:'業務部'},
+  {c:1842,n:'ﾐﾙｼｬﾉﾌ ﾘﾅﾄ',d:'商品管理部'},
+  {c:1843,n:'ｸﾞﾙﾝﾃﾞﾌﾞｸﾏ',d:'商品管理部'},
+  {c:1846,n:'橋 一真',d:'野菜部'},
+  {c:1848,n:'吉田 拓馬',d:'果実部'},
+  {c:1850,n:'樫村 起徳',d:'野菜部'},
+  {c:1852,n:'橋本 慎也',d:'果実部'},
+  {c:1854,n:'樋口 陽介',d:'管理部'},
+  {c:1855,n:'上野 健一',d:'商品管理部 （昼）'},
+  {c:1856,n:'田邉 茂雄',d:'商品管理部'},
+  {c:1857,n:'シュウ ゴン',d:'商品管理部'},
+  {c:1859,n:'千葉 和彦',d:'商品管理部'},
+  {c:1860,n:'柴田 拓',d:'商品管理部'},
+  {c:1861,n:'寺内 賢志',d:'システム課'},
+  {c:1862,n:'樋口 昂',d:'果実部'},
+  {c:1863,n:'土方 聡一郎',d:'野菜部'},
+  {c:1867,n:'須藤 一輝',d:'果実部'},
+  {c:1868,n:'新井 敬二',d:'開発部'},
+  {c:1869,n:'平松 正道',d:'商品管理部'},
+  {c:1873,n:'渡邉 公',d:'商品管理部'},
+  {c:1875,n:'荏原 仁',d:'商品管理部'},
+  {c:1876,n:'堀井 一希',d:'果実部'},
+  {c:1877,n:'畝本 佑喜',d:'野菜部'},
+  {c:1878,n:'小野寺 輝',d:'野菜部'},
+  {c:1879,n:'石引 崇志',d:'業務部'},
+  {c:1880,n:'グルン ビノド',d:'商品管理部'},
+  {c:1881,n:'綱嶋 享平',d:'商品管理部'},
+  {c:1883,n:'島津 知宏',d:'商品管理部'},
+  {c:1884,n:'石川 隆太',d:'商品管理部'},
+  {c:1885,n:'齊藤 正輝',d:'商品管理部'},
+  {c:1886,n:'朴 炯錫',d:'商品管理部'},
+  {c:1887,n:'新田 健人',d:'管理部'},
+  {c:1889,n:'猪狩 敏史',d:'野菜部'},
+  {c:1890,n:'多田 善徳',d:'商品管理部'},
+  {c:1891,n:'芝本 大',d:'商品管理部'},
+  {c:1892,n:'岩田 治雄',d:'商品管理部'},
+  {c:1894,n:'蝦名 凜汰朗',d:'役員'},
+  {c:1895,n:'瀬戸 栄喜',d:'役員'},
+  {c:1896,n:'石渡 大輝',d:'役員'},
+  {c:1897,n:'杉山 陽都',d:'役員'},
+  {c:1898,n:'米井 茂展',d:'商品管理部'},
+  {c:1899,n:'橋口 晃太',d:'役員'},
+  {c:2021,n:'武田 浩吉',d:'開発部'},
+  {c:2022,n:'長野 彰',d:'果実部'},
+  {c:2037,n:'吉野 三喜男',d:'業務部'},
+  {c:2038,n:'野原 真治',d:'果実部'},
+  {c:2057,n:'吉元 昌ニ',d:'商品管理部'},
+  {c:2063,n:'天沼 満',d:'商品管理部'},
+  {c:2064,n:'三瓶 栄作',d:'商品管理部 （夜）'},
+  {c:2065,n:'斉藤 元広',d:'商品管理部'},
+  {c:2071,n:'寺西 健司',d:'業務部'},
+  {c:5270,n:'佐藤 のり子',d:'管理部'},
+  {c:5429,n:'手塚 みよし',d:'管理部'},
+  {c:5444,n:'小森 由起子',d:'管理部'},
+  {c:5488,n:'松原 奈津子',d:'業務部'},
+  {c:5506,n:'石川 有香',d:'管理部'},
+  {c:5508,n:'武田 梢',d:'業務部'},
+  {c:5546,n:'齊藤 栞里',d:'業務部'},
+  {c:5555,n:'萩原 真由実',d:'業務部'},
+  {c:5556,n:'今野 友加里',d:'管理部'},
+  {c:5565,n:'栗原 瑠奈',d:'管理部'},
+  {c:5575,n:'桐生 紗弥加',d:'野菜部'},
+  {c:5576,n:'嶺 歩美',d:'業務部'},
+  {c:5581,n:'川上 沙耶香',d:'開発部'},
+  {c:5592,n:'櫻井 香織',d:'開発部'},
+  {c:5593,n:'坂本 茉愛',d:'野菜部'},
+  {c:5595,n:'木内 明香',d:'業務部'},
+  {c:5596,n:'橋 ゆか',d:'野菜部'},
+  {c:5598,n:'浅野 萌',d:'管理部'},
+  {c:5599,n:'熊谷 凜々音',d:'野菜部'},
+  {c:5601,n:'橋 愛花',d:'管理部'},
+  {c:5602,n:'井出 夏蓮',d:'役員'},
+  {c:5603,n:'小和田 佳乃',d:'役員'},
+  {c:9601,n:'内海 淳一',d:'商品管理部'},
+  {c:9723,n:'鈴木 秀雄',d:'管理部'},
+  {c:9742,n:'王 小平',d:'商品管理部'},
+  {c:9776,n:'柴田 隆之',d:'商品管理部'},
+  {c:9780,n:'恒吉 省吾',d:'商品管理部'},
+  {c:9795,n:'濱 裕二',d:'商品管理部'},
+  {c:9798,n:'鈴木 敏子',d:'業務部'},
+  {c:9799,n:'松本 准一',d:'商品管理部'},
+  {c:9810,n:'田中 勉',d:'商品管理部'},
+  {c:9813,n:'鈴木 毅',d:'商品管理部'},
+  {c:9814,n:'齊藤 哲哉',d:'商品管理部'},
+  {c:9819,n:'太田 明',d:'商品管理部'},
+  {c:9820,n:'ﾊﾞﾄｽﾌ ﾌﾟﾚﾌﾞｽﾚﾝ',d:'商品管理部'},
+];
+
+// ══════════════════════════════════════════
+//  状態
+// ══════════════════════════════════════════
+let vehicles=[], reservations=[], logData=[];
+let isAdmin=false, currentPage='calendar', saveTimer=null, editingId=null;
+const TITLES={calendar:'予約カレンダー',vehicles:'車両一覧',log:'使用履歴',newlog:'使用記録を登録',drivers:'ドライバー一覧',admin:'管理者設定'};
+
+// ── ストレージ ──────────────────────────
+function setSS(t,m){document.getElementById('sync-bar').className='sync-bar '+t;document.getElementById('sync-msg').textContent=m;}
+
+async function loadData(){
+  setSS('saving','読み込み中...');
+  try{
+    const[vR,rR,lR]=await Promise.all([window.storage.get(SK.v),window.storage.get(SK.r),window.storage.get(SK.l)]);
+    vehicles     = vR?.value ? JSON.parse(vR.value) : INIT_VEHICLES;
+    reservations = rR?.value ? JSON.parse(rR.value) : [];
+    logData      = lR?.value ? JSON.parse(lR.value) : [];
+    setSS('ok','読み込み完了');setTimeout(()=>setSS('','クラウド保存済み'),2000);
+  }catch(e){
+    vehicles=INIT_VEHICLES; reservations=[]; logData=[];
+    setSS('','ローカルモード');
+  }
+  document.getElementById('nl-date').value=dateStr(new Date());
+  renderVehicles(); renderLog(logData); renderDrv(DRIVERS);
+  go('calendar',document.querySelector('.ni:first-child'));
+}
+
+async function saveData(){
+  setSS('saving','保存中...');
+  try{
+    await Promise.all([
+      window.storage.set(SK.v,JSON.stringify(vehicles)),
+      window.storage.set(SK.r,JSON.stringify(reservations)),
+      window.storage.set(SK.l,JSON.stringify(logData))
+    ]);
+    setSS('ok','保存しました');setTimeout(()=>setSS('','クラウド保存済み'),2000);
+  }catch(e){setSS('err','保存エラー');}
+}
+function sched(){if(saveTimer)clearTimeout(saveTimer);saveTimer=setTimeout(saveData,1000);}
+function forceSave(){saveData();}
+
+// ── CSV出力 ──────────────────────────────
+function exportCSV(){
+  const h=['日付','車両','ドライバー','行き先','出発','帰着','走行距離','メーター写真'];
+  const rows=[h,...logData.map(r=>[r.disp,r.veh,r.drv,r.dest,r.dep,r.arr,r.km,r.photo?'あり':'なし'])];
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='使用履歴_'+dateStr(new Date())+'.csv'; a.click();
+}
+
+// ── スマホサイドバー ──────────────────────
+function openSB(){document.getElementById('sidebar').classList.add('open');document.getElementById('sb-backdrop').classList.add('open');}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sb-backdrop').classList.remove('open');}
+
+// ── 管理者ログイン ─────────────────────────
+function handleAdminToggle(){
+  if(isAdmin){
+    isAdmin=false;
+    document.getElementById('sidebar').classList.remove('admin-mode');
+    document.getElementById('admin-btn').classList.remove('on');
+    document.getElementById('admin-icon').className='ti ti-lock';
+    document.getElementById('admin-label').textContent='管理者ログイン';
+    document.getElementById('role-badge').textContent='';
+    if(currentPage==='drivers'||currentPage==='admin')go('calendar',document.querySelector('.ni:first-child'));
+  } else {
+    document.getElementById('pw-in').value='';
+    document.getElementById('pw-err').style.display='none';
+    document.getElementById('pw-overlay').classList.add('open');
+    setTimeout(()=>document.getElementById('pw-in').focus(),100);
+  }
+}
+function onPwIn(v){if(v.length===4)tryLogin();}
+function tryLogin(){
+  if(document.getElementById('pw-in').value===ADMIN_PW){
+    isAdmin=true;
+    document.getElementById('pw-overlay').classList.remove('open');
+    document.getElementById('sidebar').classList.add('admin-mode');
+    document.getElementById('admin-btn').classList.add('on');
+    document.getElementById('admin-icon').className='ti ti-lock-open';
+    document.getElementById('admin-label').textContent='管理者（堤谷 駿）';
+    document.getElementById('role-badge').textContent='管理者';
+    go('calendar',document.querySelector('.ni:first-child'));
+  } else {
+    document.getElementById('pw-err').style.display='block';
+    document.getElementById('pw-in').value='';
+  }
+}
+function closePw(){document.getElementById('pw-overlay').classList.remove('open');}
+
+// ── ページ遷移 ────────────────────────────
+function go(id,el){
+  if((id==='drivers'||id==='admin')&&!isAdmin)return;
+  currentPage=id;
+  document.getElementById('pw-overlay').classList.remove('open');
+  document.getElementById('res-overlay').classList.remove('open');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('ptitle').textContent=TITLES[id]||'';
+  if(id==='calendar')renderCal();
+  closeSB();
+}
+
+// ── 車両管理 ──────────────────────────────
+function mnS(m){return m.split(' ')[0];}
+function numS(n){const p=n.trim().split(/\s+/);const l=p[p.length-1];const d=l.replace(/\D/g,'');return d.length>=4?d.slice(0,2)+'-'+d.slice(2):l;}
+function colLabel(v){return mnS(v.model)+' '+numS(v.num);}
+function pad(n){return String(n).padStart(2,'0');}
+function tl(h){return pad(h)+':00';}
+function dateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+function renderVehicles(){
+  document.getElementById('v-body').innerHTML=vehicles.map(v=>`<tr><td>${v.num}</td><td>${v.model}</td><td>${v.reg}</td><td>${v.chassis}</td><td>${v.cap}名</td><td>${v.insp}</td><td><span class="badge bad">要更新</span></td></tr>`).join('');
+  const sel=document.getElementById('ev-sel');
+  if(sel)sel.innerHTML='<option value="">— 選択 —</option>'+vehicles.map(v=>`<option value="${v.id}">${v.num}</option>`).join('');
+  ['r-veh','nl-veh'].forEach(sid=>{const el=document.getElementById(sid);if(el)el.innerHTML=vehicles.map(v=>`<option value="${v.id}">${v.num}（${v.model}）</option>`).join('');});
+}
+function loadEV(id){const v=vehicles.find(x=>x.id===id);if(!v)return;['num','model','reg','cap','chassis','insp'].forEach(k=>{const el=document.getElementById('ev-'+k);if(el)el.value=v[k];});}
+function saveVehicle(){
+  const id=document.getElementById('ev-sel').value;if(!id)return;
+  const v=vehicles.find(x=>x.id===id);if(!v)return;
+  ['num','model','reg','cap','chassis','insp'].forEach(k=>{const el=document.getElementById('ev-'+k);if(el&&el.value)v[k]=el.value;});
+  v.type=v.model.includes('ノア')?'noah':'corolla';
+  renderVehicles();sched();
+  const m=document.getElementById('ev-msg');m.textContent='保存しました：'+v.num;m.style.display='block';setTimeout(()=>m.style.display='none',2500);
+}
+function delVehicle(){const id=document.getElementById('ev-sel').value;if(!id)return;vehicles=vehicles.filter(x=>x.id!==id);renderVehicles();sched();}
+function addVehicle(){
+  const num=document.getElementById('nv-num').value,model=document.getElementById('nv-model').value;if(!num||!model)return;
+  vehicles.push({id:'v'+Date.now(),num,model,reg:document.getElementById('nv-reg').value||'—',chassis:document.getElementById('nv-chassis').value||'—',cap:parseInt(document.getElementById('nv-cap').value)||7,insp:document.getElementById('nv-insp').value||'—',type:model.includes('ノア')?'noah':'corolla'});
+  renderVehicles();sched();['nv-num','nv-model','nv-reg','nv-chassis','nv-insp'].forEach(i=>{const e=document.getElementById(i);if(e)e.value='';});
+}
+
+// ── カレンダー ────────────────────────────
+let calDate=new Date(), calView='day';
+
+function getGeo(r,ds){
+  const T=25;
+  if(r.sd===r.ed)return{top:r.sh*ROW_H,h:Math.max((r.eh-r.sh)*ROW_H,ROW_H),sh:r.sh,eh:r.eh,cont:false};
+  if(r.sd===ds)return{top:r.sh*ROW_H,h:(T-r.sh)*ROW_H,sh:r.sh,eh:null,cont:true};
+  if(r.ed===ds)return{top:0,h:r.eh*ROW_H,sh:null,eh:r.eh,cont:true};
+  return{top:0,h:T*ROW_H,sh:null,eh:null,cont:true};
+}
+function revsFor(ds){return reservations.filter(r=>r.sd<=ds&&r.ed>=ds);}
+
+function handleBlockClick(rid){
+  if(isAdmin){openModal('edit',rid);}
+  else{
+    const r=reservations.find(x=>x.id===rid);if(!r)return;
+    const v=vehicles.find(x=>x.id===r.vid);
+    go('newlog',document.querySelector('.ni:nth-child(4)'));
+    document.getElementById('nl-date').value=r.sd;
+    document.getElementById('nl-veh').value=r.vid;
+    document.getElementById('nl-drv-input').value=r.driver;
+    document.getElementById('nl-drv-val').value=r.driver;
+    document.getElementById('nl-dest').value=r.dest;
+    document.getElementById('nl-dep').value=pad(r.sh)+':00';
+    document.getElementById('nl-arr').value=pad(r.eh)+':00';
+    document.getElementById('prefill-text').textContent=`予約情報（${v?v.num:''}／${r.driver}／${r.sd}）を自動入力しました。`;
+    document.getElementById('prefill-banner').classList.add('show');
+  }
+}
+
+function buildBlock(r,geo,c){
+  const t=geo.sh!==null&&geo.eh!==null?`${tl(geo.sh)}〜${tl(geo.eh)}`:geo.sh!==null?`${tl(geo.sh)}〜翌日`:geo.eh!==null?`〜${tl(geo.eh)}`:'終日';
+  return`<div style="position:absolute;top:${geo.top}px;left:2px;right:2px;height:${geo.h}px;background:${c.bg};border-radius:4px;cursor:pointer;pointer-events:all;overflow:hidden;padding:4px 6px" onclick="handleBlockClick('${r.id}')">
+    <div style="font-size:11px;font-weight:500;color:${c.tc};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${geo.cont?'↕ ':''}${r.driver}</div>
+    <div style="font-size:10px;color:${c.tc};opacity:.8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t}</div>
+  </div>`;
+}
+
+function renderMiniCal(){
+  const y=calDate.getFullYear(),m=calDate.getMonth();
+  document.getElementById('mini-lbl').textContent=`${y}年${m+1}月`;
+  const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
+  const sel=dateStr(calDate),tod=dateStr(new Date());
+  const wd=['日','月','火','水','木','金','土'];
+  let h=wd.map(d=>`<div class="mc-dh">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+=`<div class="mc-d o-mc"></div>`;
+  for(let d=1;d<=last;d++){const ds=dateStr(new Date(y,m,d));h+=`<div class="mc-d${ds===tod?' t-mc':ds===sel?' s-mc':''}" onclick="selectDay('${ds}')">${d}</div>`;}
+  document.getElementById('mini-grid').innerHTML=h;
+}
+function selectDay(ds){calDate=new Date(ds);calView='day';document.querySelectorAll('.vseg').forEach(b=>b.classList.remove('active'));document.getElementById('vb-day').classList.add('active');renderCal();}
+function miniNav(d){calDate.setMonth(calDate.getMonth()+d);renderMiniCal();}
+
+function renderCal(){
+  const wd=['日','月','火','水','木','金','土'];
+  const tod=dateStr(new Date());
+  if(calView==='day')document.getElementById('cal-label').textContent=`${calDate.getFullYear()}年${calDate.getMonth()+1}月${calDate.getDate()}日（${wd[calDate.getDay()]}）`;
+  else if(calView==='week'){const dow=calDate.getDay();const mon=new Date(calDate);mon.setDate(calDate.getDate()-dow);const sun=new Date(mon);sun.setDate(mon.getDate()+6);document.getElementById('cal-label').textContent=`${mon.getMonth()+1}/${mon.getDate()}〜${sun.getMonth()+1}/${sun.getDate()}`;}
+  else document.getElementById('cal-label').textContent=`${calDate.getFullYear()}年${calDate.getMonth()+1}月`;
+  renderMiniCal();
+  const mc=document.getElementById('main-cal');
+  if(calView==='day')renderDay(mc,tod);else if(calView==='week')renderWeek(mc,tod);else renderMonth(mc,tod);
+}
+
+function renderDay(mc,tod){
+  const ds=dateStr(calDate),revs=revsFor(ds),cols=vehicles.length||1,isT=ds===tod;
+  let h=`<div style="overflow-x:auto"><div style="min-width:${44+cols*110}px">`;
+  h+=`<div style="display:grid;grid-template-columns:44px repeat(${cols},1fr);border-bottom:0.5px solid var(--bd1)"><div style="background:var(--bg2)"></div>`;
+  vehicles.forEach(v=>{h+=`<div class="col-hd${isT?' today-h':''}">${colLabel(v)}</div>`;});
+  h+='</div>';
+  const TH=25*ROW_H;
+  h+=`<div style="position:relative;overflow-y:auto;max-height:460px"><div style="display:grid;grid-template-columns:44px repeat(${cols},1fr);min-height:${TH}px">`;
+  for(let hr=0;hr<25;hr++){
+    h+=`<div style="font-size:10px;color:var(--tx2);padding:2px 3px;text-align:right;border-top:0.5px solid var(--bd1);height:${ROW_H}px;padding-top:4px">${pad(hr)}:00</div>`;
+    vehicles.forEach(()=>{h+=`<div style="border-left:0.5px solid var(--bd1);border-top:0.5px solid var(--bd1);height:${ROW_H}px"></div>`;});
+  }
+  h+=`</div><div style="position:absolute;top:0;left:44px;right:0;pointer-events:none"><div style="display:grid;grid-template-columns:repeat(${cols},1fr);height:${TH}px">`;
+  vehicles.forEach(v=>{h+=`<div style="position:relative">`;revs.filter(r=>r.vid===v.id).forEach(r=>{h+=buildBlock(r,getGeo(r,ds),VC[v.type]||{bg:'#ccc',tc:'#333'});});h+='</div>';});
+  h+='</div></div></div></div></div>';mc.innerHTML=h;
+}
+
+function renderWeek(mc,tod){
+  const dow=calDate.getDay();const mon=new Date(calDate);mon.setDate(calDate.getDate()-dow);
+  const days=Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+  const wd=['日','月','火','水','木','金','土'];
+  let h=`<div style="overflow-x:auto"><div style="min-width:480px"><div style="display:grid;grid-template-columns:44px repeat(7,1fr);border-bottom:0.5px solid var(--bd1);background:var(--bg2)"><div></div>`;
+  days.forEach(d=>{const iT=dateStr(d)===tod;h+=`<div style="padding:5px 2px;font-size:10px;text-align:center;border-left:0.5px solid var(--bd1);color:${iT?'var(--ac)':'var(--tx2)'}"><div>${wd[d.getDay()]}</div><div style="font-size:12px;font-weight:${iT?'500':'400'}">${d.getDate()}</div></div>`;});
+  h+='</div>';
+  const TH=25*ROW_H;
+  h+=`<div style="position:relative;overflow-y:auto;max-height:460px"><div style="display:grid;grid-template-columns:44px repeat(7,1fr);min-height:${TH}px">`;
+  for(let hr=0;hr<25;hr++){
+    h+=`<div style="font-size:10px;color:var(--tx2);padding:2px 3px;text-align:right;border-top:0.5px solid var(--bd1);height:${ROW_H}px;padding-top:3px">${pad(hr)}:00</div>`;
+    days.forEach(()=>{h+=`<div style="border-left:0.5px solid var(--bd1);border-top:0.5px solid var(--bd1);height:${ROW_H}px"></div>`;});
+  }
+  h+=`</div><div style="position:absolute;top:0;left:44px;right:0;pointer-events:none"><div style="display:grid;grid-template-columns:repeat(7,1fr);height:${TH}px">`;
+  days.forEach(d=>{const ds=dateStr(d);h+=`<div style="position:relative">`;
+    revsFor(ds).forEach(r=>{const c=VC[r.type]||{bg:'#ccc',tc:'#333'};const g=getGeo(r,ds);
+      h+=`<div style="position:absolute;top:${g.top}px;left:1px;right:1px;height:${g.h}px;background:${c.bg};border-radius:3px;cursor:pointer;pointer-events:all;overflow:hidden;padding:2px 3px" onclick="handleBlockClick('${r.id}')">
+        <div style="font-size:10px;font-weight:500;color:${c.tc};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.driver}</div>
+        ${(g.sh!==null||g.eh!==null)?`<div style="font-size:9px;color:${c.tc};opacity:.75">${g.sh!==null&&g.eh!==null?pad(g.sh)+'〜'+pad(g.eh):g.sh!==null?pad(g.sh)+'〜翌':'〜'+pad(g.eh)}</div>`:''}</div>`;});
+    h+='</div>';});
+  h+='</div></div></div></div></div>';mc.innerHTML=h;
+}
+
+function renderMonth(mc,tod){
+  const y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
+  const wd=['日','月','火','水','木','金','土'];
+  let h='<div style="overflow-y:auto;max-height:460px"><div style="display:grid;grid-template-columns:repeat(7,1fr)">';
+  wd.forEach(d=>{h+=`<div class="mg-dh">${d}</div>`;});
+  for(let i=0;i<first;i++)h+='<div class="mg-cell other"></div>';
+  for(let d=1;d<=last;d++){
+    const ds=dateStr(new Date(y,m,d)),iT=ds===tod,revs=revsFor(ds);
+    h+=`<div class="mg-cell${iT?' today-m':''}" onclick="selectDay('${ds}')"><div class="dn">${d}</div>`;
+    revs.slice(0,3).forEach(r=>{const c=VC[r.type]||{bg:'#ccc',tc:'#333'};h+=`<div class="mg-ev" style="background:${c.bg};color:${c.tc}" onclick="event.stopPropagation();handleBlockClick('${r.id}')">${r.driver}${r.sd!==r.ed?' ↔':''}</div>`;});
+    if(revs.length>3)h+=`<div style="font-size:10px;color:var(--tx2)">+${revs.length-3}</div>`;
+    h+='</div>';
+  }
+  h+='</div></div>';mc.innerHTML=h;
+}
+
+function calNav(d){
+  if(calView==='day')calDate.setDate(calDate.getDate()+d);
+  else if(calView==='week')calDate.setDate(calDate.getDate()+d*7);
+  else calDate.setMonth(calDate.getMonth()+d);
+  renderCal();
+}
+function goToday(){calDate=new Date();renderCal();}
+function setView(v,el){calView=v;document.querySelectorAll('.vseg').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderCal();}
+
+// ── 予約モーダル ──────────────────────────
+function hasConflict(vid,sd,ed,sh,eh,excId){
+  return reservations.some(r=>{
+    if(r.id===excId||r.vid!==vid)return false;
+    if(r.ed<sd||r.sd>ed)return false;
+    if(r.eh<=sh||r.sh>=eh)return false;
+    return true;
+  });
+}
+function checkConflict(){
+  const vid=document.getElementById('r-veh').value,sd=document.getElementById('r-sd').value,ed=document.getElementById('r-ed').value||sd;
+  const sh=parseInt((document.getElementById('r-st').value||'00:00').split(':')[0]),eh=parseInt((document.getElementById('r-et').value||'00:00').split(':')[0]);
+  const el=document.getElementById('conflict-msg');
+  if(vid&&sd&&!isNaN(sh)&&!isNaN(eh)&&hasConflict(vid,sd,ed,sh,eh,editingId)){
+    const v=vehicles.find(x=>x.id===vid);document.getElementById('conflict-txt').textContent=`${v?v.num:'この車両'}はその時間帯にすでに予約があります`;
+    el.classList.add('show');document.getElementById('btn-save-res').disabled=true;
+  }else{el.classList.remove('show');document.getElementById('btn-save-res').disabled=false;}
+}
+function checkMulti(){
+  const s=document.getElementById('r-sd').value,e=document.getElementById('r-ed').value;
+  document.getElementById('multiday-msg').classList.toggle('show',!!(s&&e&&s!==e));
+}
+
+function openModal(mode,rid){
+  editingId=null;
+  const btnDel=document.getElementById('btn-del-res'),btnSave=document.getElementById('btn-save-res');
+  const userNote=document.getElementById('user-note');
+  const ttl=document.getElementById('modal-ttl'),sub=document.getElementById('modal-sub');
+  if(mode==='edit'&&rid){
+    if(!isAdmin)return;
+    const r=reservations.find(x=>x.id===rid);if(!r)return;
+    editingId=rid;ttl.textContent='予約を編集';sub.textContent=`${r.sd}　${pad(r.sh)}:00〜${pad(r.eh)}:00`;
+    btnDel.style.display='inline-flex';btnSave.innerHTML='<i class="ti ti-check"></i>変更を保存';userNote.classList.remove('show');
+    document.getElementById('r-veh').value=r.vid;
+    document.getElementById('r-drv-input').value=r.driver;document.getElementById('r-drv-val').value=r.driver;
+    document.getElementById('r-sd').value=r.sd;document.getElementById('r-st').value=pad(r.sh)+':00';
+    document.getElementById('r-ed').value=r.ed;document.getElementById('r-et').value=pad(r.eh)+':00';
+    document.getElementById('r-dest').value=r.dest;
+  }else{
+    ttl.textContent='予約を追加';sub.textContent='';btnDel.style.display='none';
+    btnSave.innerHTML='<i class="ti ti-check"></i>登録する';btnSave.disabled=false;
+    userNote.classList.toggle('show',!isAdmin);
+    document.getElementById('r-veh').value=vehicles[0]?.id||'';
+    document.getElementById('r-drv-input').value='';document.getElementById('r-drv-val').value='';
+    document.getElementById('r-sd').value=dateStr(calDate);document.getElementById('r-ed').value=dateStr(calDate);
+    document.getElementById('r-st').value='08:00';document.getElementById('r-et').value='17:00';
+    document.getElementById('r-dest').value='';
+  }
+  document.getElementById('conflict-msg').classList.remove('show');
+  document.getElementById('multiday-msg').classList.remove('show');
+  checkConflict();checkMulti();
+  document.getElementById('res-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('res-overlay').classList.remove('open');editingId=null;}
+function saveRes(){
+  if(document.getElementById('btn-save-res').disabled)return;
+  const vid=document.getElementById('r-veh').value,v=vehicles.find(x=>x.id===vid);if(!v)return;
+  const sd=document.getElementById('r-sd').value,ed=document.getElementById('r-ed').value||sd;
+  const sh=parseInt(document.getElementById('r-st').value.split(':')[0]),eh=parseInt(document.getElementById('r-et').value.split(':')[0]);
+  const drv=document.getElementById('r-drv-val').value||document.getElementById('r-drv-input').value;
+  const dest=document.getElementById('r-dest').value||'予約';
+  if(editingId){const idx=reservations.findIndex(x=>x.id===editingId);if(idx>=0)reservations[idx]={...reservations[idx],vid,type:v.type,driver:drv,sd,ed,sh,eh,dest};}
+  else reservations.push({id:'r'+Date.now(),vid,type:v.type,driver:drv,sd,ed,sh,eh,dest});
+  closeModal();renderCal();sched();
+}
+function deleteRes(){if(!editingId||!isAdmin)return;reservations=reservations.filter(x=>x.id!==editingId);closeModal();renderCal();sched();}
+
+// ── ドライバー検索 ─────────────────────────
+function drvSearch(prefix){
+  const inp=document.getElementById(prefix+'-drv-input').value,dd=document.getElementById(prefix+'-drv-dd');
+  document.getElementById(prefix+'-drv-val').value='';
+  if(!inp){dd.classList.remove('open');return;}
+  const matches=DRIVERS.filter(d=>String(d.c).startsWith(inp)||d.n.includes(inp)).slice(0,8);
+  if(!matches.length){dd.classList.remove('open');return;}
+  dd.innerHTML=matches.map(d=>`<div class="drv-opt" onmousedown="selectDrv('${prefix}','${d.c}','${d.n}')">${d.c}　${d.n}<span style="color:var(--tx2);font-size:11px;margin-left:6px">${d.d}</span></div>`).join('');
+  dd.classList.add('open');
+}
+function selectDrv(prefix,code,name){
+  document.getElementById(prefix+'-drv-input').value=`${code} ${name}`;
+  document.getElementById(prefix+'-drv-val').value=name;
+  document.getElementById(prefix+'-drv-dd').classList.remove('open');
+}
+document.addEventListener('click',e=>{document.querySelectorAll('.drv-dd.open').forEach(dd=>{if(!dd.parentElement.contains(e.target))dd.classList.remove('open');});});
+
+// ── 使用履歴 ──────────────────────────────
+function renderLog(data){
+  const s=[...data].sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('log-body').innerHTML=s.map(r=>`<tr><td>${r.disp}</td><td>${r.veh}</td><td>${r.drv}</td><td>${r.dest}</td><td>${r.dep}</td><td>${r.arr}</td><td>${r.km}km</td><td>${r.photo?'<span class="badge ok"><i class="ti ti-camera"></i> あり</span>':'<span class="badge gray">なし</span>'}</td></tr>`).join('');
+}
+function filterLog(q){renderLog(q?logData.filter(r=>r.drv.includes(q)||r.veh.includes(q)||r.dest.includes(q)):logData);}
+
+function submitLog(){
+  const date=document.getElementById('nl-date').value;if(!date)return;
+  const vid=document.getElementById('nl-veh').value,v=vehicles.find(x=>x.id===vid);
+  const drv=document.getElementById('nl-drv-val').value||document.getElementById('nl-drv-input').value;
+  const dest=document.getElementById('nl-dest').value||'—';
+  const dep=document.getElementById('nl-dep').value,arr=document.getElementById('nl-arr').value;
+  const odoS=parseInt(document.getElementById('odo-s').value)||0,odoE=parseInt(document.getElementById('odo-e').value)||0;
+  const km=odoE>odoS?odoE-odoS:0;
+  const photo=document.getElementById('dep-taken').style.display!=='none'||document.getElementById('arr-taken').style.display!=='none';
+  const p=date.split('-'),disp=`${parseInt(p[1])}/${parseInt(p[2])}`;
+  logData.unshift({id:'l'+Date.now(),date,disp,veh:v?v.num:'—',drv,dest,dep,arr,km:km||'—',photo,by:'本人'});
+  renderLog(logData);sched();resetNL();go('log',document.querySelector('.ni:nth-child(3)'));
+}
+function resetNL(){
+  ['nl-dest','nl-drv-input','nl-drv-val','nl-note'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('nl-dep').value='08:00';document.getElementById('nl-arr').value='17:00';
+  document.getElementById('odo-s').value='';document.getElementById('odo-e').value='';
+  document.getElementById('odo-res').style.display='none';
+  document.getElementById('prefill-banner').classList.remove('show');
+  ['dep','arr'].forEach(id=>{document.getElementById(id+'-box').style.display='block';document.getElementById(id+'-taken').style.display='none';});
+}
+
+// ── ドライバー一覧 ─────────────────────────
+function renderDrv(list){
+  document.getElementById('drv-body').innerHTML=list.map(d=>{const cnt=logData.filter(l=>l.drv&&l.drv.includes(String(d.c))).length;return`<tr><td>${d.c}</td><td>${d.n}</td><td>${d.d}</td><td>${cnt}回</td></tr>`;}).join('');
+}
+function filterDrv(q){renderDrv(q?DRIVERS.filter(d=>d.n.includes(q)||String(d.c).includes(q)||d.d.includes(q)):DRIVERS);}
+
+// ── その他 ────────────────────────────────
+function fakePhoto(id){document.getElementById(id+'-box').style.display='none';document.getElementById(id+'-taken').style.display='flex';}
+function calcOdo(){
+  const s=parseInt(document.getElementById('odo-s').value)||0,e=parseInt(document.getElementById('odo-e').value)||0;
+  const res=document.getElementById('odo-res');
+  if(s>0&&e>s){res.style.display='flex';document.getElementById('odo-km').textContent=(e-s)+'km';}else res.style.display='none';
+}
+
+// ── 起動 ─────────────────────────────────
+loadData();
+</script>
+</body>
+</html>
